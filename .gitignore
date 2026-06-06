@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.env
+.env
+venv/
+venv\
+ENV/
+env/
+.pytest_cache/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# VS Code
+.vscode/
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
+
+# Model artifacts
+# (remove this ignore if you want to track trained model files)
+
+# Static file caches
+static/css/*.css.map
+static/js/*.js.map

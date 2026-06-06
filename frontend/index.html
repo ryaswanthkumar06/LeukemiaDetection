@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HematoScan AI — Leukemia Detection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=Syne:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../static/css/style.css" />
+</head>
+<body>
+
+<!-- ─── Background grid ─────────────────────────────────────────────── -->
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow" aria-hidden="true"></div>
+
+<!-- ─── Header ─────────────────────────────────────────────────────── -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <circle cx="14" cy="14" r="13" stroke="#3b9eff" stroke-width="1.2"/>
+        <circle cx="14" cy="14" r="5" fill="#3b9eff" opacity=".25"/>
+        <circle cx="9"  cy="10" r="2.5" fill="#3b9eff"/>
+        <circle cx="18" cy="10" r="2"   fill="#3b9eff" opacity=".6"/>
+        <circle cx="14" cy="19" r="2.2" fill="#3b9eff" opacity=".8"/>
+        <circle cx="9"  cy="10" r="1"   fill="#fff"/>
+      </svg>
+      <span class="logo-text">HematoScan <span class="logo-ai">AI</span></span>
+    </div>
+    <nav class="nav-pills">
+      <span class="pill pill--active">Detection</span>
+      <span class="pill">About</span>
+      <span class="pill">Docs</span>
+    </nav>
+    <div class="header-badge">
+      <span class="status-dot"></span>
+      Model Ready
+    </div>
+  </div>
+</header>
+
+<!-- ─── Main ────────────────────────────────────────────────────────── -->
+<main class="main">
+
+  <!-- Hero -->
+  <section class="hero" aria-labelledby="hero-title">
+    <p class="hero-eyebrow">Powered by EfficientNetB3 + Transfer Learning</p>
+    <h1 id="hero-title" class="hero-title">
+      Blood Smear<br/>
+      <span class="hero-accent">Analysis</span>
+    </h1>
+    <p class="hero-sub">Upload a microscopic blood smear image to detect leukemia with AI-assisted diagnosis and explainability.</p>
+  </section>
+
+  <!-- Upload + Results grid -->
+  <div class="app-grid">
+
+    <!-- ── Upload Card ─────────────────────────────────────────────── -->
+    <section class="card upload-card" aria-label="Image upload">
+      <div class="card-header">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1v9M4 5l4-4 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 11v2a1 1 0 001 1h10a1 1 0 001-1v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Upload Sample
+      </div>
+
+      <!-- Drop zone -->
+      <div id="drop-zone" class="drop-zone" role="button" tabindex="0"
+           aria-label="Click or drag to upload blood smear image">
+        <div id="drop-content" class="drop-content">
+          <div class="drop-icon" aria-hidden="true">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+              <circle cx="20" cy="20" r="19" stroke="#1e3a5c" stroke-width="1"/>
+              <circle cx="20" cy="20" r="8"  fill="#0d1f3c"/>
+              <circle cx="20" cy="20" r="4"  fill="#3b9eff" opacity=".4"/>
+              <circle cx="15" cy="15" r="3"  fill="#3b9eff" opacity=".7"/>
+              <circle cx="26" cy="16" r="2"  fill="#3b9eff" opacity=".5"/>
+              <circle cx="20" cy="27" r="2.5" fill="#3b9eff" opacity=".6"/>
+            </svg>
+          </div>
+          <p class="drop-title">Drop smear image here</p>
+          <p class="drop-sub">or click to browse · JPG, PNG, BMP</p>
+        </div>
+        <img id="preview-img" class="preview-img hidden" alt="Uploaded blood smear preview" />
+        <input type="file" id="file-input" accept="image/*" class="file-input" aria-label="Choose image file" />
+      </div>
+
+      <!-- File info -->
+      <div id="file-info" class="file-info hidden">
+        <div class="file-meta">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="2" y="1" width="10" height="12" rx="1.5" stroke="#3b9eff" stroke-width="1.2"/><path d="M4 5h6M4 7.5h6M4 10h4" stroke="#3b9eff" stroke-width="1" stroke-linecap="round"/></svg>
+          <span id="file-name" class="file-name-text">—</span>
+        </div>
+        <span id="file-size" class="file-size-text">—</span>
+      </div>
+
+      <!-- Error message -->
+      <div id="error-msg" class="error-msg hidden" role="alert" aria-live="polite">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="6" stroke="#ff6b6b" stroke-width="1.2"/><path d="M7 4v3.5M7 9.5v.5" stroke="#ff6b6b" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span id="error-text">Invalid file.</span>
+      </div>
+
+      <!-- Action button -->
+      <button id="predict-btn" class="predict-btn" disabled aria-label="Run prediction">
+        <span id="btn-text">Select Image First</span>
+        <span id="btn-spinner" class="spinner hidden" aria-hidden="true"></span>
+      </button>
+
+      <!-- Tips -->
+      <ul class="tips-list">
+        <li>Use 40× or 100× magnification images</li>
+        <li>Ensure good contrast and focus</li>
+        <li>PNG/JPG accepted, max 20 MB</li>
+      </ul>
+    </section>
+
+    <!-- ── Results Panel ───────────────────────────────────────────── -->
+    <section id="results-panel" class="results-panel" aria-label="Prediction results" aria-live="polite">
+
+      <!-- Empty state -->
+      <div id="empty-state" class="empty-state">
+        <div class="empty-icon" aria-hidden="true">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+            <circle cx="24" cy="24" r="23" stroke="#1e3a5c" stroke-width="1"/>
+            <path d="M16 28c2-5 8-8 16-4" stroke="#1e3a5c" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="17" cy="20" r="3" stroke="#1e3a5c" stroke-width="1.2"/>
+            <circle cx="30" cy="18" r="2" stroke="#1e3a5c" stroke-width="1"/>
+          </svg>
+        </div>
+        <p class="empty-title">Awaiting Sample</p>
+        <p class="empty-sub">Upload a blood smear image and click Predict to see diagnosis, confidence, Grad-CAM, and ROC curve.</p>
+      </div>
+
+      <!-- Loaded state (hidden until prediction) -->
+      <div id="loaded-state" class="loaded-state hidden">
+
+        <!-- ── Prediction badge ──────────────────────────────────── -->
+        <div class="result-header">
+          <div id="result-badge" class="result-badge" aria-label="Prediction result">
+            <span id="result-icon" class="result-icon" aria-hidden="true"></span>
+            <div>
+              <div class="result-label">Prediction</div>
+              <div id="result-class" class="result-class">—</div>
+            </div>
+          </div>
+          <div class="confidence-block">
+            <div class="confidence-label">Confidence</div>
+            <div id="confidence-val" class="confidence-val">—</div>
+            <div class="confidence-bar-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="conf-bar-wrap">
+              <div id="confidence-bar" class="confidence-bar"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Demo mode notice ──────────────────────────────────── -->
+        <div id="demo-notice" class="demo-notice hidden">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5.8" stroke="#f0a500" stroke-width="1"/><path d="M6.5 3.5v3.5M6.5 9v.5" stroke="#f0a500" stroke-width="1.3" stroke-linecap="round"/></svg>
+          Demo mode — no trained model loaded. Prediction is simulated. Train and place your model at <code>model/leukemia_model.keras</code>.
+        </div>
+
+        <!-- ── Visualizations ────────────────────────────────────── -->
+        <div class="viz-grid">
+
+          <div class="viz-card">
+            <div class="viz-title">
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M2 11L5 7l3 2 3-5" stroke="#3b9eff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              ROC Curve
+            </div>
+            <img id="roc-img" src="" alt="ROC curve chart" class="viz-img" />
+          </div>
+
+          <div class="viz-card">
+            <div class="viz-title">
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5" stroke="#ff8c42" stroke-width="1.2"/><circle cx="6.5" cy="6.5" r="2.5" fill="#ff8c42" opacity=".35"/><circle cx="6.5" cy="6.5" r="1" fill="#ff8c42"/></svg>
+              Grad-CAM Heatmap
+            </div>
+            <img id="gradcam-img" src="" alt="Grad-CAM heatmap overlay" class="viz-img" />
+            <p class="viz-note">Warmer regions indicate areas the model focused on for its prediction.</p>
+          </div>
+
+        </div>
+
+        <!-- ── Interpretation block ──────────────────────────────── -->
+        <div id="interpretation" class="interpretation-block">
+          <p id="interpretation-text" class="interpretation-text"></p>
+          <p class="disclaimer">⚠ For research and educational purposes only. Not a substitute for clinical diagnosis by a licensed pathologist.</p>
+        </div>
+
+      </div>
+    </section>
+  </div>
+
+  <!-- ── How It Works ──────────────────────────────────────────────── -->
+  <section class="how-section" aria-labelledby="how-title">
+    <h2 id="how-title" class="section-title">How it works</h2>
+    <div class="steps-row">
+      <div class="step-item">
+        <div class="step-num" aria-hidden="true">01</div>
+        <div class="step-body">
+          <h3>Upload</h3>
+          <p>Provide a Giemsa-stained blood smear image at 40–100× magnification.</p>
+        </div>
+      </div>
+      <div class="step-arrow" aria-hidden="true">→</div>
+      <div class="step-item">
+        <div class="step-num" aria-hidden="true">02</div>
+        <div class="step-body">
+          <h3>Preprocess</h3>
+          <p>Image is resized to 224×224, normalised to [0,1], and fed to EfficientNetB3.</p>
+        </div>
+      </div>
+      <div class="step-arrow" aria-hidden="true">→</div>
+      <div class="step-item">
+        <div class="step-num" aria-hidden="true">03</div>
+        <div class="step-body">
+          <h3>Classify</h3>
+          <p>Transfer-learned model outputs a probability score and class label.</p>
+        </div>
+      </div>
+      <div class="step-arrow" aria-hidden="true">→</div>
+      <div class="step-item">
+        <div class="step-num" aria-hidden="true">04</div>
+        <div class="step-body">
+          <h3>Explain</h3>
+          <p>Grad-CAM highlights the cell regions driving the classification.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ─── Footer ──────────────────────────────────────────────────────── -->
+<footer class="footer">
+  <p>HematoScan AI · Built with EfficientNetB3, Flask, Grad-CAM</p>
+  <p class="footer-sub">For research use only · Not for clinical decision-making</p>
+</footer>
+
+<script src="../static/js/app.js"></script>
+</body>
+</html>
